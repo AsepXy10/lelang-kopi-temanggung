@@ -197,3 +197,63 @@ $ gno fmt -diff .   → clean (no diff)
 - Also added `sleep 5` in `demo-local.sh` before the gnoweb check:
   gnoweb lags the RPC listener, so the check can still 404 on slow
   starts even with the workspace file in place.
+
+## 2026-12-07 — full tx demo verified end-to-end (VM + author's PC)
+
+- **Demo green twice:** first on the VM (v3), then on the author's PC
+  with identical results — CreateLot (height 3, endHeight 13) → Bid
+  2 GNOT (height 5, endHeight 15) → Bid 2.5 GNOT (height 7,
+  endHeight 17) → CloseLot (winner buyer2, 2.5 GNOT) → MarkShipped
+  ("JNE REG 1234567890") → ConfirmReceipt (LotSettled) → ClaimAll
+  seller 2,500,000 ugnot → ClaimAll buyer1 refund 2,000,000 ugnot.
+  Lot page shows Status: settled, winner buyer2, resi JNE.
+  Gas used was identical on both machines (CreateLot 2,942,720;
+  Bid 3,570,731 / 3,457,176) — the realm is deterministic.
+- **`--broadcast true` breaks every `gnokey maketx` call.** `--broadcast`
+  is a boolean flag; `--broadcast true` makes Go flag parsing treat
+  "true" as an extra positional argument, so gnokey prints usage and
+  exits. Both demo-local.sh and deploy-testnet.sh shipped with this
+  bug. Fix: bare `--broadcast`. (Found because every call in the first
+  VM test printed only the usage text.)
+- **Gas: local calls need ~2.9–3.6M.** The scripts' `--gas-wanted
+  2000000` ran out of gas on CreateLot (used 2,941,621) and Bid
+  (3,570,731). Use `--gas-wanted 5000000 --gas-fee 2000000ugnot`
+  for realm calls. deploy-testnet.sh now uses 10M wanted / 5M fee
+  (a package deploy stores ~25KB of source at ~100 ugnot/byte).
+- **gnodev local produces NO empty blocks.** Height sat frozen at 2
+  for 3+ minutes with no transactions. Successful tx advances the
+  chain +2 blocks; failed tx advances +0 (on the author's PC the
+  successful buyer1 ClaimAll landed at HEIGHT 9 after the bids ended
+  at 7, despite 20 failed CloseLot attempts in between). Consequence:
+  a CloseLot retry loop ALONE can never reach EndHeight — pad blocks
+  with successful dummy sends (`gnokey maketx send` 1 ugnot) between
+  attempts. demo-local.sh now does this (retry loop + send1).
+- **Anti-snipe extends EndHeight +10 per late bid.** Each bid inside
+  the window moved EndHeight to bidHeight+10 (13 → 15 → 17). CloseLot
+  requires `now >= EndHeight` (not strictly greater). The demo uses
+  duration 10 blocks and a CloseLot retry loop instead of a fixed wait.
+- **gnoweb realm sub-paths use a COLON.** `/r/dev/lelangkopi:lot/1`
+  returns 200; the slash form `/r/dev/lelangkopi/lot/1` 404s on the VM
+  for a missing lot ("invalid package path"). render.gno's own links
+  used the slash form, so they are fixed to the colon form in this
+  repo. (On the author's PC the slash form rendered lot 1 fine, so
+  the colon form is the safe one everywhere.)
+- **gnowork.toml at the repo root BREAKS `gno test` offline.**
+  With the file present, `gno test .` fails with `unknown import path
+  gno.land/p/onbloc/diff/v0` (workspace mode shadows the module
+  cache); with it moved aside, `ok . 4.93s`. There is no
+  --no-workspace flag. deploy-testnet.sh now moves the file aside
+  for its pre-deploy test run and restores it after. The file must
+  stay in the repo (gnodev needs it — see the 404 entry above).
+- **gnodev's `_default` key is a genesis account only.** It never
+  appears in `gnokey list` (empty output on a fresh machine). The
+  demo uses three own keys (seller/buyer1/buyer2, empty passphrase
+  for local dev only) prefunded via `gnodev local -add-account
+  <name>=100000000ugnot` — the flag accepts key NAMES, no need to
+  copy bech32 addresses.
+- **Error-reading note:** on an open lot, ConfirmReceipt fails with
+  "only the winner" (the winner check runs before the status check,
+  and Winner is the zero address while open) — that error means "the
+  lot never closed", not "wrong key". ClaimAll on a lot with nothing
+  claimable fails "nothing claimable"; outbid refunds are claimable
+  even while the lot is still open.

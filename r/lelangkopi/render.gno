@@ -61,7 +61,7 @@ func renderHome() string {
 			lot.Varietal, lot.Process, lot.WeightGrams, lot.CuppingScore, lot.HarvestYear)
 		out += ufmt.Sprintf("Tawaran tertinggi: %d ugnot (%d bid) — berakhir dalam %d blok\n\n",
 			lot.HighBid, lot.BidCount, blocksLeft)
-		out += ufmt.Sprintf("[Lihat lot](/r/dev/lelangkopi/lot/%d)\n\n", lot.ID)
+		out += ufmt.Sprintf("[Lihat lot](/r/dev/lelangkopi:lot/%d)\n\n", lot.ID)
 		shown++
 	}
 	if shown == 0 {
@@ -121,7 +121,7 @@ func renderSeller(seller address) string {
 		out += ufmt.Sprintf("### #%d %s\n\n", lot.ID, sanitize.InlineText(lot.Name))
 		out += ufmt.Sprintf("Status: %s | Tawaran tertinggi: %d ugnot (%d bid)\n\n",
 			string(lot.Status), lot.HighBid, lot.BidCount)
-		out += ufmt.Sprintf("[Lihat lot](/r/dev/lelangkopi/lot/%d)\n\n", lot.ID)
+		out += ufmt.Sprintf("[Lihat lot](/r/dev/lelangkopi:lot/%d)\n\n", lot.ID)
 	}
 	if !found {
 		out += "Penjual ini belum pernah membuat lot.\n"
