@@ -295,3 +295,18 @@ $ gno fmt -diff .   → clean (no diff)
   reads from the terminal — only the signing call uses the pipe).
   Nothing was broadcast and no gas was spent: the failure happened
   before signing, so the deploy simply never happened.
+
+## 2026-12-07 — deploy attempt 5: signing fixed, out of gas at 10M
+
+- The --insecure-password-stdin fix WORKED: no more KDF error, the
+  piped empty password signed the tx and it reached simulation.
+- New blocker: the addpkg SIMULATION used **35,022,550 gas** against
+  the script's 10,000,000 gas-wanted and died "out of gas" (the tool
+  itself suggested gas-wanted 36,773,678 = used + 5%). The old
+  estimate (storage ~100 ugnot/byte + ~3.6M execution gas) was wrong
+  by ~6x — the 25KB of realm source is parsed/compiled on-chain.
+- Fix: deploy-testnet.sh now uses --gas-fee 50000000ugnot
+  --gas-wanted 50000000 (margin above the measured use, fee ratio
+  1 ugnot/gas). Faucet drip was 100 GNOT, so a 50 GNOT worst-case
+  fee still leaves room for the demo lots. Nothing was broadcast,
+  no gas was spent (simulation failure = no tx).
