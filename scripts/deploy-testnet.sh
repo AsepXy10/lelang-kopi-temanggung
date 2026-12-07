@@ -51,8 +51,18 @@ echo "   chain: $CHAINID ($RPC)"
 echo "   key:   $KEYNAME"
 
 # Sanity: tests must be green before any deploy.
+# NOTE: gnowork.toml at the repo root breaks `gno test` offline (the
+# workspace loader shadows the module cache), so it is moved aside
+# for the test run and restored right after.
 echo "== Running tests first =="
-(cd r/lelangkopi && gno test . ) || { echo "Tests FAILED — deploy aborted."; exit 1; }
+TEST_HOLD=""
+if [ -f gnowork.toml ]; then TEST_HOLD=1; mv gnowork.toml /tmp/gnowork.toml.hold; fi
+if ! (cd r/lelangkopi && gno test .); then
+  [ -n "$TEST_HOLD" ] && mv /tmp/gnowork.toml.hold gnowork.toml
+  echo "Tests FAILED — deploy aborted."
+  exit 1
+fi
+[ -n "$TEST_HOLD" ] && mv /tmp/gnowork.toml.hold gnowork.toml
 echo "Tests green."
 
 # Stage a clean copy: realm files only, module path rewritten.
@@ -78,11 +88,17 @@ esac
 gnokey maketx addpkg "$KEYNAME" \
   --pkgpath "$PKG" \
   --pkgdir "$TMP/lelangkopi" \
-  --gas-fee 1000000ugnot \
-  --gas-wanted 5000000 \
+  --gas-fee 5000000ugnot \
+  --gas-wanted 10000000 \
   --remote "$RPC" \
   --chainid "$CHAINID" \
-  --broadcast true
+  --broadcast
+# NOTE: --broadcast takes NO value (`--broadcast true` fails every
+# maketx call with a usage error — Go flag parsing). Gas values are
+# deliberately generous: a package deploy stores ~25KB of source
+# (~100 ugnot/byte storage fee) plus execution gas; local calls
+# already needed ~3.6M gas. If this still fails out-of-gas, raise
+# --gas-wanted further.
 
 cat <<EOF
 
