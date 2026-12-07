@@ -257,3 +257,24 @@ $ gno fmt -diff .   → clean (no diff)
   lot never closed", not "wrong key". ClaimAll on a lot with nothing
   claimable fails "nothing claimable"; outbid refunds are claimable
   even while the lot is still open.
+
+## 2026-12-07 — deploy-testnet.sh test step: workspace mode, NOT move-aside
+
+- The first deploy attempt (old script, `--broadcast true` bug) ran
+  its pre-deploy `gno test` in workspace mode (gnowork.toml present)
+  on the author's PC and PASSED ("ok 1.97s", nt deps downloaded
+  once from the network, then cached).
+- The fixed script moved gnowork.toml aside for the test run (the
+  VM-only workaround for the offline `gno test` failure) — and the
+  test FAILED on the author's PC: the loader tried to DOWNLOAD the
+  realm itself ("gno: downloading gno.land/r/dev/lelangkopi") and
+  died with "invalid package / package gno.land/r/dev/lelangkopi is
+  not available". Without the workspace the test package's import of
+  the realm resolves as a remote module, and a local `dev` realm
+  does not exist remotely.
+- Fix: deploy-testnet.sh runs the tests in workspace mode (gnowork.toml
+  stays put). The move-aside workaround stays documented here for the
+  VM (offline `gno test` only) — it must NOT be used on the deploy
+  machine. Lesson: a workaround proven on one machine (the VM) can
+  break the same step on another (the author's PC); the deploy script
+  follows the machine it actually runs on.
