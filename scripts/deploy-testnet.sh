@@ -81,20 +81,28 @@ case "$answer" in
   *) echo "Aborted."; exit 0 ;;
 esac
 
-gnokey maketx addpkg "$KEYNAME" \
+printf '\n' | gnokey maketx addpkg "$KEYNAME" \
   --pkgpath "$PKG" \
   --pkgdir "$TMP/lelangkopi" \
   --gas-fee 5000000ugnot \
   --gas-wanted 10000000 \
   --remote "$RPC" \
   --chainid "$CHAINID" \
-  --broadcast
+  --broadcast \
+  --insecure-password-stdin
 # NOTE: --broadcast takes NO value (`--broadcast true` fails every
 # maketx call with a usage error — Go flag parsing). Gas values are
 # deliberately generous: a package deploy stores ~25KB of source
 # (~100 ugnot/byte storage fee) plus execution gas; local calls
 # already needed ~3.6M gas. If this still fails out-of-gas, raise
 # --gas-wanted further.
+# NOTE 2: the deploy key was created with an EMPTY passphrase via
+# `gnokey add --insecure-password-stdin`, so it must be signed the
+# same way (empty password piped via --insecure-password-stdin).
+# The interactive "Enter password" prompt FAILS for such a key with
+# "unrecognized KDF type" (proven 7 Dec 2026) — do not remove this
+# flag. The interactive [y/N] confirm above still reads from the
+# terminal; only the addpkg call uses the piped empty password.
 
 cat <<EOF
 
