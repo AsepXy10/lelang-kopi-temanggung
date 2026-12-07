@@ -51,18 +51,14 @@ echo "   chain: $CHAINID ($RPC)"
 echo "   key:   $KEYNAME"
 
 # Sanity: tests must be green before any deploy.
-# NOTE: gnowork.toml at the repo root breaks `gno test` offline (the
-# workspace loader shadows the module cache), so it is moved aside
-# for the test run and restored right after.
+# NOTE: run the tests WITH gnowork.toml in place (workspace mode).
+# Moving it aside was tried on 7 Dec 2026 and BROKE the test run on
+# this machine: without the workspace the loader treats the realm
+# itself ("gno.land/r/dev/lelangkopi") as a remote module to download
+# and fails with "invalid package". In workspace mode the tests pass
+# (the nt deps download once, then come from the module cache).
 echo "== Running tests first =="
-TEST_HOLD=""
-if [ -f gnowork.toml ]; then TEST_HOLD=1; mv gnowork.toml /tmp/gnowork.toml.hold; fi
-if ! (cd r/lelangkopi && gno test .); then
-  [ -n "$TEST_HOLD" ] && mv /tmp/gnowork.toml.hold gnowork.toml
-  echo "Tests FAILED — deploy aborted."
-  exit 1
-fi
-[ -n "$TEST_HOLD" ] && mv /tmp/gnowork.toml.hold gnowork.toml
+(cd r/lelangkopi && gno test . ) || { echo "Tests FAILED — deploy aborted."; exit 1; }
 echo "Tests green."
 
 # Stage a clean copy: realm files only, module path rewritten.
