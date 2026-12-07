@@ -35,6 +35,7 @@ for _ in $(seq 1 60); do
 done
 curl -fsS "http://$RPC/status" >/dev/null || { echo "gnodev did not come up. See /tmp/gnodev-lelangkopi.log"; exit 1; }
 echo "gnodev is up."
+sleep 5 # gnoweb lags the RPC listener; without this the check 404s on slow starts
 
 echo "== Verifying the realm loads in gnoweb =="
 curl -fsS "http://127.0.0.1:8888/r/dev/lelangkopi" | grep -q "Lelang Kopi Temanggung" \
