@@ -278,3 +278,20 @@ $ gno fmt -diff .   → clean (no diff)
   machine. Lesson: a workaround proven on one machine (the VM) can
   break the same step on another (the author's PC); the deploy script
   follows the machine it actually runs on.
+
+## 2026-12-07 — deploy addpkg: empty-passphrase keys need --insecure-password-stdin
+
+- Deploy attempt 4 (workspace-mode tests green, staging fine, `y`
+  confirmed) failed at the addpkg SIGNING step: after the interactive
+  "Enter password" prompt (empty input), gnokey died with "unable to
+  sign transaction: unable to sign transaction bytes, unrecognized
+  KDF type".
+- Root cause: the deploy key (`seller`) was created with an EMPTY
+  passphrase via `gnokey add --insecure-password-stdin`. Such a key
+  signs fine when the empty password is piped the same way (every
+  local demo tx worked), but the interactive password prompt cannot
+  sign it. Fix: deploy-testnet.sh now pipes an empty line into
+  addpkg with `--insecure-password-stdin` (the [y/N] confirm still
+  reads from the terminal — only the signing call uses the pipe).
+  Nothing was broadcast and no gas was spent: the failure happened
+  before signing, so the deploy simply never happened.
