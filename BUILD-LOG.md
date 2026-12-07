@@ -176,3 +176,24 @@ $ gno fmt -diff .   → clean (no diff)
 - No gnodev demo run yet (scheduled 11 Dec per the brief timeline);
   `scripts/demo-local.sh` is written but unrun.
 - No demo video yet (scheduled 14–15 Dec).
+
+## 2026-12-07 — gnoweb 404 on a fresh clone: missing gnowork.toml (NOT a race)
+
+- **Correction:** the 404 on the user's PC was NOT a startup race.
+  Reproduced on the VM from a fresh clone of the repo: gnodev comes up,
+  but gnoweb answers 404 `package not found ... "invalid package path"`
+  for `gno.land/r/dev/lelangkopi`. The loader log says "no workspace
+  (gnomod.toml / gnowork.toml) found ... running in discovery mode".
+- **Root cause:** in discovery mode the realm's `gno.land/p/nt/...`
+  imports (`ufmt/v0`, `markdown/sanitize/v0`) do not resolve, so the
+  realm never loads and qrender 404s. The VM's first 200 came from the
+  workspace copy, whose PARENT dir holds an (empty) `gnowork.toml`.
+- **Fix (verified twice on the VM):** an empty `gnowork.toml` at the
+  repo root flips the loader to workspace mode ("workspace detected")
+  and the page returns 200 — even with `~/.config/gno/pkg/mod` moved
+  aside, so no module cache is needed. Committed as
+  `gnowork.toml` in the repo (with an explanatory comment; a bare
+  empty file can't be created via the GitHub web editor).
+- Also added `sleep 5` in `demo-local.sh` before the gnoweb check:
+  gnoweb lags the RPC listener, so the check can still 404 on slow
+  starts even with the workspace file in place.

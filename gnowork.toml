@@ -1,0 +1,7 @@
+# Gno workspace marker (empty workspace file).
+# Without this file, `gnodev local` / `gno test` run in "discovery mode"
+# and the realm's gno.land/p/nt/... imports (ufmt, markdown/sanitize)
+# fail to resolve -> gnoweb 404 "invalid package path".
+# With it, the loader runs in workspace mode and the imports resolve.
+# Verified 2026-12-07 on a fresh clone, even with the module cache
+# moved aside (see BUILD-LOG.md).
