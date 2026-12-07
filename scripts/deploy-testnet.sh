@@ -84,18 +84,14 @@ esac
 printf '\n' | gnokey maketx addpkg "$KEYNAME" \
   --pkgpath "$PKG" \
   --pkgdir "$TMP/lelangkopi" \
-  --gas-fee 5000000ugnot \
-  --gas-wanted 10000000 \
+  --gas-fee 50000000ugnot \
+  --gas-wanted 50000000 \
   --remote "$RPC" \
   --chainid "$CHAINID" \
   --broadcast \
   --insecure-password-stdin
 # NOTE: --broadcast takes NO value (`--broadcast true` fails every
-# maketx call with a usage error — Go flag parsing). Gas values are
-# deliberately generous: a package deploy stores ~25KB of source
-# (~100 ugnot/byte storage fee) plus execution gas; local calls
-# already needed ~3.6M gas. If this still fails out-of-gas, raise
-# --gas-wanted further.
+# maketx call with a usage error — Go flag parsing).
 # NOTE 2: the deploy key was created with an EMPTY passphrase via
 # `gnokey add --insecure-password-stdin`, so it must be signed the
 # same way (empty password piped via --insecure-password-stdin).
@@ -103,6 +99,17 @@ printf '\n' | gnokey maketx addpkg "$KEYNAME" \
 # "unrecognized KDF type" (proven 7 Dec 2026) — do not remove this
 # flag. The interactive [y/N] confirm above still reads from the
 # terminal; only the addpkg call uses the piped empty password.
+# NOTE 3: gas for a package deploy is FAR above a normal realm call.
+# Measured on Onyx 7 Dec 2026 (attempt 5): the addpkg simulation used
+# 35,022,550 gas against a 10,000,000 gas-wanted and died "out of gas"
+# (the tool itself suggested gas-wanted 36,773,678 = used + 5%).
+# The 25KB of realm source is parsed/compiled on-chain, so the old
+# estimate (storage ~100 ugnot/byte + ~3.6M execution) was wrong by
+# ~6x. Values are now 50,000,000 / 50,000,000ugnot (margin above the
+# measured use; fee ratio 1 ugnot/gas). Balance check: the faucet
+# drip was 100 GNOT, so a 50 GNOT worst-case fee still leaves room
+# for the demo lots. If this still fails out-of-gas, raise both
+# numbers together (keep the 1:1 ratio).
 
 cat <<EOF
 
