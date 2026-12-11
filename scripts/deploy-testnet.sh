@@ -114,7 +114,7 @@ printf '\n' | gnokey maketx addpkg "$KEYNAME" \
 cat <<EOF
 
 == Deployed. Verify with: ==
-  gnoweb (testnet): https://testnet.gno.land/r/${G1}/lelangkopi
+  gnoweb (testnet): https://onyx.testnets.gno.land/r/${G1}/lelangkopi
   (or the Onyx gnoweb URL from the hackathon docs — Render shows the lots)
 
 Next steps (manual):
