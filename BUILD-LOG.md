@@ -310,3 +310,46 @@ $ gno fmt -diff .   → clean (no diff)
   1 ugnot/gas). Faucet drip was 100 GNOT, so a 50 GNOT worst-case
   fee still leaves room for the demo lots. Nothing was broadcast,
   no gas was spent (simulation failure = no tx).
+
+## 2026-12-08 — deployed to Onyx testnet
+
+- Deploy attempt 6 succeeded 09:26 WIB: addpkg OK, gas used 35,022,550
+  (exactly the simulation figure), height 1702517, tx
+  `bRvJzYHKNbPgtA5tHnlVe/0Loq5G5zH6FIP9Lv60=`, pkgpath
+  `gno.land/r/g1qg98dqy967f0y3jctfajafmps0p6ctywa8lhts/lelangkopi`.
+- Realm live and render verified the same morning:
+  https://onyx.testnets.gno.land/r/g1qg98dqy967f0y3jctfajafmps0p6ctywa8lhts/lelangkopi
+  (Bahasa Indonesia page, no lots yet).
+
+## 2026-12-11 — 3-lot demo bidding on testnet
+
+- Four buyer keys (rina, agus, dewi, budi) funded: rina 100 GNOT and
+  agus 100 GNOT from the faucet; the faucet's per-IP limit refused
+  dewi and budi after two claims, so the seller sent each 10 GNOT
+  (dewi tx `XR5F50rkPzE3zWuw1Iv2VdF3VNXyUT5dYysrK3WD+fs=`, height
+  1777491; budi tx `iuWFwMpEtQTxOo91UxmdIp9UI84IqsI0Ki6YJP7m8aU=`,
+  height 1777506).
+- `scripts/demo-testnet.sh` created the three lots and the bidding
+  landed exactly as scripted: LOT-1 Arabika Kledung Natural 10kg —
+  five bids (rina 2 → agus 2.5 → dewi 3 → budi 3.5 → rina 4 GNOT);
+  LOT-2 Arabika Wonokerso Washed 25kg — no bids; LOT-3 Robusta
+  Ngadirejo Honey 50kg — one bid (agus, 1 GNOT). Bid funds stayed
+  locked in the realm escrow after bidding ended.
+- Settlement was split into `scripts/resume-settle.sh` (settle-only
+  steps for lots 1–3: close, ship, confirm, claims, never-ship
+  refund) so the demo script never has to be re-run — re-running it
+  would create duplicate lots. First settle attempt on 14 Dec
+  stopped safely: the seller balance (1.08 GNOT after deploy,
+  buyer top-ups and lot creation) could not cover the script's
+  5 GNOT per-tx gas fee; rina topped the seller up by 30 GNOT and
+  budi by 10 GNOT (his ClaimAll needed the same fee headroom)
+  before the settle was re-run.
+- Settlement completed 14 Dec 2026 (heights 1845930–1846034):
+  LOT-1 CloseLot → MarkShipped (resi "JNE REG JT1234567890") →
+  ConfirmReceipt → seller claimed 4 GNOT; outbid refunds claimed
+  (agus 2.5, dewi 3, budi 3.5, rina 2 GNOT). LOT-2 closed with no
+  winner. LOT-3 closed, seller never shipped, agus claimed a full
+  1 GNOT refund after the 30-block ship deadline. Verified on the
+  realm lot pages: LOT-1 settled, LOT-2 closed (no winner),
+  LOT-3 refunded.
+- Demo video published 14 Dec 2026: https://youtu.be/VC4tZDU3-ag

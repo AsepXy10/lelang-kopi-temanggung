@@ -170,11 +170,22 @@ r/lelangkopi/
 scripts/
   demo-local.sh            gnodev local demo (read-only checks + tx commands)
   deploy-testnet.sh        deploy to Onyx testnet (does not run by itself)
+  demo-testnet.sh          3-lot demo on Onyx (creates lots — run once only)
+  resume-settle.sh         settle-only steps for demo lots 1–3
 ```
 
 ## Status
 
 - 7 Dec 2026: realm built, `gno test` 22/22 unit + 1/1 filetest green.
-- Next: gnodev demo (11 Dec) → deploy to Onyx (12–13 Dec) → README +
-  demo video (14–15 Dec) → submit on DoraHacks (16 Dec, deadline 18
-  Dec 08:00 WIB).
+- 8 Dec 2026: deployed to the Onyx testnet, realm live at
+  https://onyx.testnets.gno.land/r/g1qg98dqy967f0y3jctfajafmps0p6ctywa8lhts/lelangkopi
+- 11 Dec 2026: 3-lot demo bidding ran on testnet — LOT-1 Kledung
+  4 GNOT / 5 bids, LOT-2 Wonokerso 0 bids, LOT-3 Ngadirejo 1 GNOT /
+  1 bid.
+- 14 Dec 2026: settlement completed on-chain via
+  `scripts/resume-settle.sh` — LOT-1 settled end-to-end (ship with
+  courier note → buyer confirm → seller paid 4 GNOT, all outbid
+  refunds claimed), LOT-2 closed with no winner, LOT-3 refunded in
+  full to the winner (seller never shipped). All three paths —
+  settled, no-winner, refunded — are live on the realm page above.
+- Demo video (2:24): https://youtu.be/VC4tZDU3-ag
